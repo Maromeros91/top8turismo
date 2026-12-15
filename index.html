@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 8 turismo internacional: México frente a los principales destinos</title>
+<meta name="claude:search" content="Visualizador interactivo que compara a México con los 8 principales destinos turísticos del mundo usando datos de ONU Turismo 1995–2024. Incluye tarjetas de cifras clave, gráfica de líneas por país, ranking en barras con brecha vs México, matriz comparativa, barras apiladas de origen, motivo y transporte, y tabla de cobertura de datos. Tablero de turismo internacional, benchmark de llegadas e ingresos.">
+<meta name="description" content="Visualizador comparativo de llegadas de turistas, ingresos y peso económico del turismo en los 8 principales destinos, con México como referencia. Fuente: ONU Turismo.">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7f7f5; --surface-1:#ffffff; --border:#e3e3e0; --grid:#ececea;
+  --text-primary:#191919; --text-secondary:#666666; --muted:#9a9a9a;
+  --accent:#257de0; --other:#b9b9b4; --chip:#eef4fc;
+  --c-MEX:#257de0; --c-USA:#f47230; --c-ESP:#00b894; --c-FRA:#f2a600;
+  --c-ITA:#ee7fac; --c-TUR:#008a17; --c-CHN:#6a4ce2; --c-GBR:#ec4647;
+  --good:#0a7a2a; --warn:#a86500; --bad:#b42318;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --bg:#121212; --surface-1:#191919; --border:#2c2c2c; --grid:#262626;
+    --text-primary:#efefef; --text-secondary:#9c9c9c; --muted:#777;
+    --accent:#338ced; --other:#555552; --chip:#1d2a3a;
+    --c-MEX:#338ced; --c-USA:#e76624; --c-ESP:#00a888; --c-FRA:#d28e05;
+    --c-ITA:#e24d8b; --c-TUR:#0aac23; --c-CHN:#9887ef; --c-GBR:#eb6263;
+    --good:#3ecf6a; --warn:#f0a83a; --bad:#ff6b5e;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121212; --surface-1:#191919; --border:#2c2c2c; --grid:#262626;
+  --text-primary:#efefef; --text-secondary:#9c9c9c; --muted:#777;
+  --accent:#338ced; --other:#555552; --chip:#1d2a3a;
+  --c-MEX:#338ced; --c-USA:#e76624; --c-ESP:#00a888; --c-FRA:#d28e05;
+  --c-ITA:#e24d8b; --c-TUR:#0aac23; --c-CHN:#9887ef; --c-GBR:#eb6263;
+  --good:#3ecf6a; --warn:#f0a83a; --bad:#ff6b5e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 24px 8px;max-width:1200px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 4px}
+.sub{color:var(--text-secondary);margin:0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}
+nav .in{max-width:1200px;margin:0 auto;padding:8px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--text-secondary);text-decoration:none;padding:4px 10px;border-radius:999px;font-size:14px}
+nav a:hover{background:var(--chip);color:var(--text-primary)}
+nav .sp{flex:1}
+main{max-width:1200px;margin:0 auto;padding:8px 24px 40px}
+section{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin:18px 0}
+.desc{color:var(--text-secondary);margin:0 0 14px;font-size:14px;max-width:80ch}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px}
+.controls label{font-size:13px;color:var(--text-secondary);display:flex;gap:6px;align-items:center}
+select,button{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 12px;background:transparent;color:var(--text-secondary)}
+.seg button[aria-pressed="true"]{background:var(--chip);color:var(--text-primary);font-weight:600}
+.chart{position:relative;height:420px}
+.chart.short{height:360px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{border:1px solid var(--border);border-radius:10px;padding:14px}
+.kpi .l{font-size:13px;color:var(--text-secondary)}
+.kpi .v{font-size:28px;font-weight:650;letter-spacing:-.02em;margin:2px 0}
+.kpi .n{font-size:13px;color:var(--text-secondary)}
+.up{color:var(--good)} .down{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--text-secondary);font-weight:600;position:sticky;top:0;background:var(--surface-1)}
+tr.mex td{background:var(--chip);font-weight:600}
+.yr{color:var(--muted);font-size:11px;margin-left:3px}
+.ratio{display:block;font-size:11.5px;color:var(--text-secondary);font-weight:400}
+.tablewrap{overflow:auto;max-height:460px;margin-top:12px;border:1px solid var(--border);border-radius:8px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cov td{text-align:center}
+.cov .full{background:color-mix(in srgb,var(--good) 18%,transparent)}
+.cov .part{background:color-mix(in srgb,var(--warn) 20%,transparent)}
+.cov .old{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.cov .none{color:var(--muted)}
+.legend-inline{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary);margin-top:8px}
+.note{font-size:13px;color:var(--text-secondary)}
+.note li{margin:4px 0}
+.grid2{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:980px){.grid2{grid-template-columns:3fr 2fr}}
+footer{max-width:1200px;margin:0 auto;padding:0 24px 40px;color:var(--text-secondary);font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>México frente a los 8 principales destinos turísticos</h1>
+  <p class="sub">Llegadas, ingresos y peso económico del turismo internacional, 1995–2024. México como referencia. Fuente: ONU Turismo (UN Tourism), base de datos estadística.</p>
+</header>
+<nav><div class="in">
+  <a href="#resumen">Resumen</a><a href="#evolucion">Evolución</a><a href="#ranking">Ranking</a>
+  <a href="#matriz">Matriz vs México</a><a href="#composicion">Composición</a><a href="#cobertura">Cobertura de datos</a>
+  <span class="sp"></span>
+  <button id="themeBtn" type="button" aria-label="Cambiar tema claro/oscuro">Tema claro/oscuro</button>
+</div></nav>
+<main>
+
+<section id="resumen">
+  <h2>México en cifras</h2>
+  <p class="desc">Último año disponible para México y su posición entre los 8 países. Las posiciones se calculan solo con los países que tienen dato ese año (se indica cuántos).</p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<section id="evolucion">
+  <h2>Evolución en el tiempo</h2>
+  <p class="desc">Elige un indicador. «Índice 2019 = 100» muestra la recuperación tras la pandemia; «Relativo a México» muestra cuántas veces el valor de México tiene cada país (México = 1).</p>
+  <div class="controls">
+    <label>Indicador <select id="evoInd"></select></label>
+    <div class="seg" role="group" aria-label="Modo" id="evoMode">
+      <button type="button" data-m="abs" aria-pressed="true">Valores</button>
+      <button type="button" data-m="idx">Índice 2019 = 100</button>
+      <button type="button" data-m="rel">Relativo a México</button>
+    </div>
+    <label>Desde <select id="evoFrom"></select></label>
+    <button type="button" id="evoTableBtn">Ver tabla</button>
+  </div>
+  <div class="chart"><canvas id="evoChart" role="img" aria-label="Gráfica de líneas por país"></canvas></div>
+  <p class="note" id="evoNote"></p>
+  <div class="tablewrap hidden" id="evoTable"></div>
+</section>
+
+<section id="ranking">
+  <h2>Ranking y brecha con México</h2>
+  <p class="desc">Países ordenados por el indicador elegido, México resaltado. Por defecto se muestra 2019, el último año con llegadas de los 8 países. Con «Último disponible» cada país usa su año más reciente (entre paréntesis), lo que mezcla años.</p>
+  <div class="controls">
+    <label>Indicador <select id="rkInd"></select></label>
+    <label>Año <select id="rkYear"></select></label>
+  </div>
+  <div class="grid2">
+    <div class="chart short"><canvas id="rkChart" role="img" aria-label="Ranking por país"></canvas></div>
+    <div class="tablewrap" style="margin-top:0;max-height:none" id="rkTable"></div>
+  </div>
+</section>
+
+<section id="matriz">
+  <h2>Matriz comparativa vs México</h2>
+  <p class="desc">Último dato disponible de cada país (año en gris). Debajo de cada valor, la razón respecto a México: «2.0× MX» significa el doble que México.</p>
+  <div class="tablewrap" style="max-height:none" id="matrix"></div>
+</section>
+
+<section id="composicion">
+  <h2>Composición de los flujos</h2>
+  <p class="desc">Distribución porcentual de los visitantes internacionales entre turistas (pernoctan) y excursionistas (no pernoctan), y de los turistas por región de origen, motivo del viaje o medio de transporte. Se usa el último año disponible hasta el año seleccionado.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Dimensión" id="compDim">
+      <button type="button" data-d="visitantes" aria-pressed="true">Turistas vs excursionistas</button>
+      <button type="button" data-d="region" aria-pressed="false">Región de origen</button>
+      <button type="button" data-d="proposito">Motivo</button>
+      <button type="button" data-d="transporte">Transporte</button>
+    </div>
+    <label>Hasta el año <select id="compYear"></select></label>
+  </div>
+  <div class="chart short"><canvas id="compChart" role="img" aria-label="Barras apiladas al 100% por país"></canvas></div>
+  <p class="note" id="compNote"></p>
+</section>
+
+<section id="cobertura">
+  <h2>Cobertura de datos y advertencias</h2>
+  <p class="desc">Último año con dato por indicador y país. Verde: dato 2024. Ámbar: 2022–2023. Rojo: 2021 o antes. Guion: sin dato.</p>
+  <div class="tablewrap" style="max-height:none" id="coverage"></div>
+  <ul class="note">
+    <li><b>Turistas</b> = visitantes que pernoctan. <b>Visitantes</b> = turistas + excursionistas (mismo día). México reporta una gran cantidad de excursionistas fronterizos, por lo que conviene comparar con «turistas».</li>
+    <li><b>China</b> reporta llegadas de turistas solo hasta 2020, <b>Francia</b> hasta 2021 y <b>Türkiye</b> hasta 2022 en esta base. Los rankings de 2023–2024 en llegadas son incompletos; 2019 es el último año con los 8 países completos.</li>
+    <li><b>Ingresos</b> (viajes, balanza de pagos) y su peso en PIB y exportaciones están completos para los 8 países hasta 2024 (estimados con datos del FMI).</li>
+    <li><b>Gasto por turista</b> es una aproximación: ingresos por viajes ÷ turistas del mismo año. Los ingresos incluyen gasto de excursionistas, por lo que el valor se sobreestima en países con muchos excursionistas.</li>
+    <li>Estados Unidos: llegadas basadas en el programa I-94; 2022–2024 solo incluye turistas. Reino Unido: Encuesta Internacional de Pasajeros (IPS).</li>
+    <li>Los valores marcados como <i>estimados</i> o con <i>quiebre de serie</i> por ONU Turismo se indican en los tooltips.</li>
+  </ul>
+</section>
+</main>
+<footer>
+  Fuente: ONU Turismo (UN Tourism), estadísticas de turismo, descarga por país (hojas «Data»). Los datos completos en formato largo están en <a href="data/top8_un_tourism_long.csv">data/top8_un_tourism_long.csv</a>.
+  Montos en dólares estadounidenses corrientes.
+</footer>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+const D = window.TOP8;
+const C = ['MEX','USA','ESP','FRA','ITA','TUR','CHN','GBR'];
+const NAME = {MEX:'México',USA:'Estados Unidos',ESP:'España',FRA:'Francia',ITA:'Italia',TUR:'Türkiye',CHN:'China',GBR:'Reino Unido'};
+const FLAG = {E:'estimado',B:'quiebre de serie',D:'definición distinta','B,E':'quiebre de serie, estimado'};
+const YEARS = []; for(let y=1995;y<=2024;y++) YEARS.push(y);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col = c => css('--c-'+c);
+const nf = (v,d=1) => v==null||isNaN(v) ? '–' : v.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+// ---- metrics (raw indicators + derived) ----
+const ind = D.indicators;
+function get(code,c,y){ const s=ind[code]?.series[c]; return s && s[y] ? s[y] : null; }
+const METRICS = {};
+for (const [k,v] of Object.entries(ind)) METRICS[k] = {label:v.label, unit:v.unit, dec: v.unit==='%'?1:(v.unit==='noches'?1:1),
+  val:(c,y)=>{const r=get(k,c,y); return r?r[0]:null}, flag:(c,y)=>{const r=get(k,c,y); return r?r[1]:null}};
+METRICS.GASTO = {label:'Gasto promedio por turista (ingresos ÷ turistas, aprox.)', unit:'USD', dec:0,
+  val:(c,y)=>{const a=get('INBD_EXPD_BPAY_TRVL_VSTR',c,y), b=get('INBD_TRIP_TOTL_TOTL_TOUR',c,y); return a&&b? a[0]*1e9/(b[0]*1e6):null}, flag:()=>null};
+METRICS.RECUP = {label:'Recuperación de llegadas de turistas vs 2019', unit:'% de 2019', dec:0,
+  val:(c,y)=>{const a=get('INBD_TRIP_TOTL_TOTL_TOUR',c,y), b=get('INBD_TRIP_TOTL_TOTL_TOUR',c,2019); return a&&b? a[0]/b[0]*100:null}, flag:()=>null};
+METRICS.NOCHES_HUESPED = {label:'Noches por huésped no residente en hoteles', unit:'noches', dec:1,
+  val:(c,y)=>{const a=get('INBD_ACCM_HOTL_NGHT',c,y), b=get('INBD_ACCM_HOTL_GUES',c,y); return a&&b? a[0]/b[0]:null}, flag:()=>null};
+const ORDER = ['INBD_TRIP_TOTL_TOTL_TOUR','INBD_EXPD_BPAY_TRVL_VSTR','GASTO','RECUP','INDT_INBD_EXPD_XGDP_RATE','INDT_INBD_EXPD_EGSV_RATE','INDT_BNCE_EXPD_XGDP_RATE',
+  'INBD_TRIP_TOTL_TOTL_VSTR','INBD_TRIP_TOTL_TOTL_EXCR','OUTB_EXPD_BPAY_TRVL_VSTR','OUTB_TRIP_TOTL_TOTL_TOUR','INBD_ACCM_HOTL_GUES','INBD_ACCM_HOTL_NGHT','NOCHES_HUESPED',
+  'CPTY_ACCM_HOTL_ROOM','CPTY_ACCM_HOTL_ROOM_RATE','INBD_TRIP_STAY_AVRG_COMM_TOUR'];
+const mLabel = k => `${METRICS[k].label} (${METRICS[k].unit})`;
+function latest(k,c,maxY=2024){ for(let y=maxY;y>=1995;y--){const v=METRICS[k].val(c,y); if(v!=null) return {y,v,f:METRICS[k].flag(c,y)};} return null; }
+function fill(sel,opts,val){ sel.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join(''); if(val!=null) sel.value=val; }
+
+// ---- chart defaults ----
+function applyDefaults(){
+  Chart.defaults.color = css('--text-secondary');
+  Chart.defaults.borderColor = css('--grid');
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 12.5;
+  Chart.defaults.plugins.tooltip.backgroundColor = css('--surface-1');
+  Chart.defaults.plugins.tooltip.titleColor = css('--text-primary');
+  Chart.defaults.plugins.tooltip.bodyColor = css('--text-primary');
+  Chart.defaults.plugins.tooltip.borderColor = css('--border');
+  Chart.defaults.plugins.tooltip.borderWidth = 1;
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.boxPadding = 4;
+  Chart.defaults.animation.duration = 250;
+}
+
+// ---- KPIs ----
+function rankAt(k,y){ const arr=C.map(c=>({c,v:METRICS[k].val(c,y)})).filter(o=>o.v!=null).sort((a,b)=>b.v-a.v); return {pos:arr.findIndex(o=>o.c==='MEX')+1,n:arr.length}; }
+function renderKPIs(){
+  const items=[['INBD_TRIP_TOTL_TOTL_TOUR','Turistas internacionales','M',1],['INBD_EXPD_BPAY_TRVL_VSTR','Ingresos por turismo','mil M USD',1],
+    ['GASTO','Gasto por turista (aprox.)','USD',0],['INDT_INBD_EXPD_XGDP_RATE','Ingresos turísticos / PIB','%',1],['INDT_INBD_EXPD_EGSV_RATE','Turismo / exportaciones','%',1]];
+  let h='';
+  for(const [k,l,u,d] of items){
+    const L=latest(k,'MEX'); if(!L) continue;
+    const v19=METRICS[k].val('MEX',2019); const ch=v19? (L.v/v19-1)*100:null;
+    const r=rankAt(k,L.y), r19=rankAt(k,2019);
+    h+=`<div class="kpi"><div class="l">${l} · ${L.y}</div><div class="v">${nf(L.v,d)} <span style="font-size:15px;font-weight:500">${u}</span></div>
+      <div class="n">${ch!=null?`<span class="${ch>=0?'up':'down'}">${ch>=0?'▲':'▼'} ${nf(Math.abs(ch),1)}%</span> vs 2019 · `:''}
+      Lugar ${r.pos} de ${r.n} en ${L.y}${r19.n?` · ${r19.pos} de ${r19.n} en 2019`:''}</div></div>`;
+  }
+  document.getElementById('kpis').innerHTML=h;
+}
+
+// ---- Evolución ----
+let evoChart, evoMode='abs';
+const evoInd=document.getElementById('evoInd'), evoFrom=document.getElementById('evoFrom');
+fill(evoInd, ORDER.filter(k=>k!=='RECUP').map(k=>[k,mLabel(k)]), 'INBD_TRIP_TOTL_TOTL_TOUR');
+fill(evoFrom, YEARS.slice(0,-3).map(y=>[y,y]), 2005);
+function evoData(){
+  const k=evoInd.value, from=+evoFrom.value, ys=YEARS.filter(y=>y>=from);
+  const sets=C.map(c=>{
+    const base = evoMode==='idx' ? METRICS[k].val(c,2019) : null;
+    const data=ys.map(y=>{ let v=METRICS[k].val(c,y); if(v==null) return null;
+      if(evoMode==='idx') return base? v/base*100 : null;
+      if(evoMode==='rel'){ const m=METRICS[k].val('MEX',y); return m? v/m : null; }
+      return v; });
+    const isM=c==='MEX';
+    return {label:NAME[c],code:c,data,borderColor:col(c),backgroundColor:col(c),borderWidth:isM?3.5:1.75,
+      pointRadius:0,pointHoverRadius:5,pointHitRadius:8,spanGaps:false,tension:0,order:isM?0:1};
+  });
+  return {k,ys,sets};
+}
+function evoUnit(k){ return evoMode==='idx'?'índice 2019 = 100':evoMode==='rel'?'veces México':METRICS[k].unit; }
+function renderEvo(){
+  const {k,ys,sets}=evoData();
+  const unit=evoUnit(k);
+  const cfg={type:'line',data:{labels:ys,datasets:sets},options:{maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    scales:{x:{grid:{display:false}},y:{beginAtZero:evoMode!=='idx',title:{display:true,text:unit},grid:{color:css('--grid')}}},
+    plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:10,boxHeight:10}},
+      tooltip:{itemSort:(a,b)=>(b.raw??-1e9)-(a.raw??-1e9),callbacks:{
+        label:ctx=>{ if(ctx.raw==null) return null; const c=ctx.dataset.code, y=ys[ctx.dataIndex], f=METRICS[k].flag(c,y);
+          return ` ${ctx.dataset.label}: ${nf(ctx.raw,evoMode==='rel'?2:METRICS[k].dec)}${f?' ('+(FLAG[f]||f)+')':''}`; }}}}}};
+  if(evoChart){ evoChart.data=cfg.data; evoChart.options=cfg.options; evoChart.update(); } else evoChart=new Chart(document.getElementById('evoChart'),cfg);
+  // note on coverage
+  const last=C.map(c=>{const L=latest(k,c); return L?`${NAME[c]} ${L.y}`:`${NAME[c]} sin dato`;});
+  document.getElementById('evoNote').textContent='Último año con dato: '+last.join(' · ')+'.';
+  // table
+  let t=`<table><thead><tr><th>Año</th>${C.map(c=>`<th><span class="swatch" style="background:${col(c)}"></span>${NAME[c]}</th>`).join('')}</tr></thead><tbody>`;
+  ys.slice().reverse().forEach((y,ri)=>{const i=ys.length-1-ri; t+=`<tr><td>${y}</td>${sets.map(s=>`<td>${nf(s.data[i],evoMode==='rel'?2:METRICS[k].dec)}</td>`).join('')}</tr>`;});
+  document.getElementById('evoTable').innerHTML=t+'</tbody></table>';
+}
+document.querySelectorAll('#evoMode button').forEach(b=>b.onclick=()=>{evoMode=b.dataset.m;document.querySelectorAll('#evoMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderEvo();});
+evoInd.onchange=renderEvo; evoFrom.onchange=renderEvo;
+document.getElementById('evoTableBtn').onclick=e=>{const t=document.getElementById('evoTable');t.classList.toggle('hidden');e.target.textContent=t.classList.contains('hidden')?'Ver tabla':'Ocultar tabla';};
+
+// ---- Ranking ----
+let rkChart;
+const rkInd=document.getElementById('rkInd'), rkYear=document.getElementById('rkYear');
+fill(rkInd, ORDER.map(k=>[k,mLabel(k)]), 'INBD_TRIP_TOTL_TOTL_TOUR');
+fill(rkYear, [['latest','Último disponible (años distintos)'],...YEARS.slice().reverse().map(y=>[y,y])], '2019');
+function renderRank(){
+  const k=rkInd.value, yr=rkYear.value, M=METRICS[k];
+  let rows=C.map(c=>{ if(yr==='latest'){const L=latest(k,c); return L?{c,...L}:{c,v:null};} const y=+yr; return {c,y,v:M.val(c,y),f:M.flag(c,y)}; });
+  const mex=rows.find(r=>r.c==='MEX');
+  const have=rows.filter(r=>r.v!=null).sort((a,b)=>b.v-a.v), miss=rows.filter(r=>r.v==null);
+  const labels=have.map(r=>NAME[r.c]+(yr==='latest'?` (${r.y})`:''));
+  const cfg={type:'bar',data:{labels,datasets:[{data:have.map(r=>r.v),backgroundColor:have.map(r=>r.c==='MEX'?col('MEX'):css('--other')),
+      borderRadius:4,borderSkipped:'start',barPercentage:.8,categoryPercentage:.9}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{beginAtZero:true,title:{display:true,text:M.unit},grid:{color:css('--grid')}},y:{grid:{display:false},ticks:{color:css('--text-primary')}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const r=have[ctx.dataIndex];
+        const rat = mex&&mex.v&&r.c!=='MEX' ? ` · ${nf(r.v/mex.v,2)}× México`:''; return ` ${nf(r.v,M.dec)} ${M.unit}${r.f?' ('+(FLAG[r.f]||r.f)+')':''}${rat}`;}}}}}};
+  if(rkChart){rkChart.data=cfg.data;rkChart.options=cfg.options;rkChart.update();} else rkChart=new Chart(document.getElementById('rkChart'),cfg);
+  let t=`<table><thead><tr><th>#</th><th style="text-align:left">País</th><th>Valor</th><th>vs México</th></tr></thead><tbody>`;
+  have.forEach((r,i)=>{const diff = mex&&mex.v!=null ? (r.c==='MEX'?'referencia':`${nf(r.v/mex.v,2)}×`):'–';
+    t+=`<tr class="${r.c==='MEX'?'mex':''}"><td>${i+1}</td><td style="text-align:left"><span class="swatch" style="background:${col(r.c)}"></span>${NAME[r.c]}${r.y?`<span class="yr">${r.y}</span>`:''}</td><td>${nf(r.v,M.dec)}${r.f?'<span class="yr">'+r.f+'</span>':''}</td><td>${diff}</td></tr>`;});
+  miss.forEach(r=>t+=`<tr><td>–</td><td style="text-align:left"><span class="swatch" style="background:${col(r.c)}"></span>${NAME[r.c]}</td><td colspan="2" style="color:var(--muted)">sin dato</td></tr>`);
+  document.getElementById('rkTable').innerHTML=t+'</tbody></table>';
+}
+rkInd.onchange=renderRank; rkYear.onchange=renderRank;
+
+// ---- Matriz ----
+function renderMatrix(){
+  const cols=['INBD_TRIP_TOTL_TOTL_TOUR','INBD_EXPD_BPAY_TRVL_VSTR','GASTO','RECUP','INDT_INBD_EXPD_XGDP_RATE','INDT_INBD_EXPD_EGSV_RATE','INDT_BNCE_EXPD_XGDP_RATE','CPTY_ACCM_HOTL_ROOM','CPTY_ACCM_HOTL_ROOM_RATE'];
+  const short={INBD_TRIP_TOTL_TOTL_TOUR:'Turistas (M)',INBD_EXPD_BPAY_TRVL_VSTR:'Ingresos (mil M USD)',GASTO:'Gasto/turista (USD)',RECUP:'Turistas vs 2019 (%)',
+    INDT_INBD_EXPD_XGDP_RATE:'Ingresos/PIB (%)',INDT_INBD_EXPD_EGSV_RATE:'Ingresos/export. (%)',INDT_BNCE_EXPD_XGDP_RATE:'Balanza/PIB (%)',CPTY_ACCM_HOTL_ROOM:'Cuartos hotel (miles)',CPTY_ACCM_HOTL_ROOM_RATE:'Ocupación (%)'};
+  const mx={}; cols.forEach(k=>mx[k]=latest(k,'MEX'));
+  let t=`<table><thead><tr><th>País</th>${cols.map(k=>`<th title="${METRICS[k].label}">${short[k]}</th>`).join('')}</tr></thead><tbody>`;
+  for(const c of C){
+    t+=`<tr class="${c==='MEX'?'mex':''}"><td><span class="swatch" style="background:${col(c)}"></span>${NAME[c]}</td>`;
+    for(const k of cols){ const L=latest(k,c); if(!L){t+='<td style="color:var(--muted)">–</td>';continue;}
+      const ratio = c!=='MEX' && mx[k] && mx[k].v && k!=='INDT_BNCE_EXPD_XGDP_RATE' ? `<span class="ratio">${nf(L.v/mx[k].v,1)}× MX</span>` : (c==='MEX'?'<span class="ratio">referencia</span>':'<span class="ratio">&nbsp;</span>');
+      t+=`<td>${nf(L.v,METRICS[k].dec)}<span class="yr">${L.y}</span>${ratio}</td>`; }
+    t+='</tr>';
+  }
+  document.getElementById('matrix').innerHTML=t+'</tbody></table>';
+}
+
+// ---- Composición ----
+let compChart, compDim='visitantes';
+const compYear=document.getElementById('compYear');
+fill(compYear, YEARS.slice().reverse().map(y=>[y,y]), 2024);
+const CAT_COLORS=['--c-MEX','--c-USA','--c-ESP','--c-FRA','--c-ITA','--c-TUR','--c-CHN','--c-GBR'];
+function renderComp(){
+  const comp=D.composition[compDim], maxY=+compYear.value;
+  const rows=C.map(c=>{const v=comp.values[c]||{}; for(let y=maxY;y>=1995;y--){ if(v[y]) return {c,y,v:v[y]}; } return {c,y:null,v:null};});
+  const have=rows.filter(r=>r.v);
+  const labels=have.map(r=>`${NAME[r.c]} (${r.y})`);
+  const datasets=comp.cats.map((cat,i)=>({label:cat,backgroundColor:css(CAT_COLORS[i]),borderColor:css('--surface-1'),borderWidth:{right:2},borderSkipped:false,
+    data:have.map(r=>{const tot=comp.cats.reduce((s,k)=>s+(r.v[k]||0),0); return tot? (r.v[cat]||0)/tot*100:0;}),
+    raw:have.map(r=>r.v[cat])})).filter(ds=>ds.data.some(v=>v>0));
+  const cfg={type:'bar',data:{labels,datasets},options:{indexAxis:'y',maintainAspectRatio:false,
+    scales:{x:{stacked:true,max:100,ticks:{callback:v=>v+'%'},grid:{color:css('--grid')}},y:{stacked:true,grid:{display:false},ticks:{color:css('--text-primary')}}},
+    plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:10,boxHeight:10}},
+      tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${nf(ctx.raw,1)}% (${nf(ctx.dataset.raw[ctx.dataIndex],2)} M)`}}}}};
+  if(compChart){compChart.data=cfg.data;compChart.options=cfg.options;compChart.update();} else compChart=new Chart(document.getElementById('compChart'),cfg);
+  const miss=rows.filter(r=>!r.v).map(r=>NAME[r.c]);
+  const mxr=have.find(r=>r.c==='MEX');
+  let note = miss.length?`Sin dato para: ${miss.join(', ')}. `:'';
+  if(compDim==='region'&&mxr){const tot=comp.cats.reduce((s,k)=>s+(mxr.v[k]||0),0); note+=`México ${mxr.y}: ${nf((mxr.v['Américas']||0)/tot*100,1)}% de sus turistas vienen de América.`;}
+  if(compDim==='transporte') note+='«Terrestre» incluye carretera y ferrocarril.';
+  if(compDim==='visitantes'){ if(mxr){const t=mxr.v['Turistas (pernoctan)'],e=mxr.v['Excursionistas (no pernoctan)']; note+=`México ${mxr.y}: ${nf(e/(t+e)*100,1)}% de sus visitantes internacionales no pernoctan (${nf(e,1)} M excursionistas frente a ${nf(t,1)} M turistas). `;}
+    const der=have.filter(r=>(comp.derived[r.c]||[]).includes(r.y)).map(r=>NAME[r.c]);
+    if(der.length) note+=`${der.join(', ')}: excursionistas calculados como visitantes − turistas (no reporta excursionistas directamente). `;
+    note+='Estados Unidos solo reporta excursionistas hasta 2021. Para comparar sin el efecto de la pandemia, elige 2019.'; }
+  document.getElementById('compNote').textContent=note;
+}
+document.querySelectorAll('#compDim button').forEach(b=>b.onclick=()=>{compDim=b.dataset.d;document.querySelectorAll('#compDim button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderComp();});
+compYear.onchange=renderComp;
+
+// ---- Cobertura ----
+function renderCoverage(){
+  const keys=['INBD_TRIP_TOTL_TOTL_TOUR','INBD_TRIP_TOTL_TOTL_VSTR','INBD_TRIP_TOTL_TOTL_EXCR','INBD_EXPD_BPAY_TRVL_VSTR','INDT_INBD_EXPD_XGDP_RATE','INDT_INBD_EXPD_EGSV_RATE','OUTB_TRIP_TOTL_TOTL_TOUR','INBD_ACCM_HOTL_GUES','INBD_ACCM_HOTL_NGHT','CPTY_ACCM_HOTL_ROOM','CPTY_ACCM_HOTL_ROOM_RATE','INBD_TRIP_STAY_AVRG_COMM_TOUR'];
+  let t=`<table class="cov"><thead><tr><th>Indicador</th>${C.map(c=>`<th>${NAME[c]}</th>`).join('')}</tr></thead><tbody>`;
+  for(const k of keys){ t+=`<tr><td style="text-align:left">${METRICS[k].label}</td>`;
+    for(const c of C){ const L=latest(k,c); const cls=!L?'none':L.y>=2024?'full':L.y>=2022?'part':'old'; t+=`<td class="${cls}">${L?L.y:'–'}</td>`; }
+    t+='</tr>'; }
+  for(const dim of ['visitantes','region','proposito','transporte']){ const comp=D.composition[dim]; t+=`<tr><td style="text-align:left">${comp.label}</td>`;
+    for(const c of C){ const ys=Object.keys(comp.values[c]||{}).map(Number); const y=ys.length?Math.max(...ys):null; const cls=!y?'none':y>=2024?'full':y>=2022?'part':'old'; t+=`<td class="${cls}">${y||'–'}</td>`; }
+    t+='</tr>'; }
+  document.getElementById('coverage').innerHTML=t+'</tbody></table>';
+}
+
+function renderAll(){ applyDefaults(); renderKPIs(); renderEvo(); renderRank(); renderMatrix(); renderComp(); renderCoverage(); }
+// theme toggle
+document.getElementById('themeBtn').onclick=()=>{
+  const r=document.documentElement, dark = r.dataset.theme ? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark?'light':'dark';
+  [evoChart,rkChart,compChart].forEach(ch=>ch&&ch.destroy()); evoChart=rkChart=compChart=null; renderAll();
+};
+renderAll();
+})();
+</script>
+</body>
+</html>
